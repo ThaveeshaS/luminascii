@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LuminASCII — HD Animated ASCII Portrait</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-theme="dark">
+  <canvas id="portrait" aria-label="LuminASCII animated HD portrait canvas"></canvas>
+
+  <!-- Shown only when no photo is loaded yet -->
+  <section id="welcome" hidden>
+    <div class="welcome-card">
+      <div class="welcome-badge">100% Local · Zero Dependencies</div>
+      <h1>LuminASCII</h1>
+      <p>Turn any portrait into a crystal-clear, living ASCII canvas with breathing, wind-swept hair, eye-tracking, and real-time clarity controls.</p>
+      <label class="welcome-cta" for="picker">Choose a Photo</label>
+      <p class="welcome-hint">or drag and drop an image anywhere on this page</p>
+    </div>
+  </section>
+
+  <!-- Floating Minimal Topbar -->
+  <header class="topbar">
+    <div class="brand-pill">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-title">LuminASCII</span>
+      <span class="brand-badge" id="top-stats">Ready</span>
+    </div>
+
+    <div class="toolbar-pills">
+      <label class="pill-btn primary" for="picker" title="Upload your own photo (processed locally)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Upload Photo</span>
+      </label>
+      <input id="picker" type="file" accept="image/*" hidden />
+
+      <button class="pill-btn" id="btn-compare" type="button" title="Toggle Original vs ASCII split comparison (V)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+        <span class="pill-label-hide-sm">Compare</span>
+      </button>
+
+      <button class="pill-btn" id="btn-save" type="button" title="Save HD PNG snapshot (S)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="pill-label-hide-sm">Save PNG</span>
+      </button>
+
+      <button class="pill-btn active" id="btn-drawer" type="button" title="Toggle Studio Controls (H)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <span class="pill-label-hide-sm">Studio</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Split-View Comparison Handle -->
+  <div id="compare-handle" aria-hidden="true">
+    <div class="compare-knob" title="Drag to compare original vs ASCII">↔</div>
+  </div>
+  <div id="lbl-orig" class="compare-label">Original Photo</div>
+  <div id="lbl-ascii" class="compare-label">LuminASCII Output</div>
+
+  <!-- Collapsible Studio Drawer -->
+  <aside class="drawer" id="drawer" aria-label="LuminASCII studio controls">
+    <div class="drawer-header">
+      <h2>Clarity &amp; Motion Studio</h2>
+      <button class="drawer-close" id="btn-drawer-close" type="button" aria-label="Close studio panel">×</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="section">
+        <div class="section-title">Image Clarity &amp; Detail</div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="sl-size">Character Size (Detail)</label>
+            <span class="control-val" id="val-size">6.8 px</span>
+          </div>
+          <input id="sl-size" type="range" min="4.5" max="12" step="0.2" value="6.8" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="sl-clarity">Photo Clarity Blend</label>
+            <span class="control-val" id="val-clarity">30%</span>
+          </div>
+          <input id="sl-clarity" type="range" min="0" max="60" step="1" value="30" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="sl-sharp">Edge Sharpness</label>
+            <span class="control-val" id="val-sharp">1.4×</span>
+          </div>
+          <input id="sl-sharp" type="range" min="0" max="2.5" step="0.1" value="1.4" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="sl-bloom">Soft Glow (Bloom)</label>
+            <span class="control-val" id="val-bloom">20%</span>
+          </div>
+          <input id="sl-bloom" type="range" min="0" max="60" step="2" value="20" />
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Character Set</div>
+        <div class="segmented" id="ramp-group">
+          <button type="button" class="seg-btn active" data-ramp="hd">HD 70-Char</button>
+          <button type="button" class="seg-btn" data-ramp="classic">Classic 16</button>
+          <button type="button" class="seg-btn" data-ramp="blocks">Blocks ░▒▓█</button>
+          <button type="button" class="seg-btn" data-ramp="minimal">Crisp 10</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Color &amp; Theme</div>
+        <div class="segmented cols-3" id="color-group">
+          <button type="button" class="seg-btn active" data-color="true">True Color</button>
+          <button type="button" class="seg-btn" data-color="vibrant">Vibrant</button>
+          <button type="button" class="seg-btn" data-color="mono">Mono</button>
+          <button type="button" class="seg-btn" data-color="matrix">Matrix</button>
+          <button type="button" class="seg-btn" data-color="amber">Amber</button>
+          <button type="button" class="seg-btn" id="btn-theme-toggle">Theme: Dark</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Background Removal</div>
+        <div class="segmented" id="bg-group">
+          <button type="button" class="seg-btn active" data-bg="auto">Auto Border</button>
+          <button type="button" class="seg-btn" data-bg="light">Light BG</button>
+          <button type="button" class="seg-btn" data-bg="dark">Dark BG</button>
+          <button type="button" class="seg-btn" data-bg="none">Full Photo</button>
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label for="sl-bg-thresh">Cutout Tolerance</label>
+            <span class="control-val" id="val-bg-thresh">34</span>
+          </div>
+          <input id="sl-bg-thresh" type="range" min="10" max="85" step="1" value="34" />
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Living Motion &amp; Calibration</div>
+        <div class="control-row">
+          <div class="control-head">
+            <label for="sl-motion">Motion Intensity</label>
+            <span class="control-val" id="val-motion">100%</span>
+          </div>
+          <input id="sl-motion" type="range" min="0" max="150" step="5" value="100" />
+        </div>
+
+        <div class="action-grid">
+          <button type="button" class="action-btn" id="btn-calib">Calibrate Eyes <span class="kbd">C</span></button>
+          <button type="button" class="action-btn" id="btn-replay">Replay Intro <span class="kbd">R</span></button>
+          <button type="button" class="action-btn" id="btn-debug">Debug Mask <span class="kbd">D</span></button>
+          <button type="button" class="action-btn" id="btn-export-cfg">Copy Config <span class="kbd">E</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <span id="stat-grid">Grid: —</span>
+      <span id="stat-cells">Glyphs: —</span>
+      <span id="stat-fps">— FPS</span>
+    </div>
+  </aside>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="drop-overlay">
+    <div class="drop-card">
+      <h3>Drop Your Photo Anywhere</h3>
+      <p>Processed 100% locally in your browser — nothing is uploaded.</p>
+    </div>
+  </div>
+
+  <!-- Toast / Calibration Guidance -->
+  <div id="toast" hidden></div>
+
+  <script src="js/config.js"></script>
+  <!-- Optional local embedded portrait created by: node tools/embed-photo.js your-photo.jpg -->
+  <script src="js/my-portrait.js" onerror="this.remove()"></script>
+  <script src="js/engine.js"></script>
+</body>
+</html>

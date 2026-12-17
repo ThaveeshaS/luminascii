@@ -1,0 +1,14 @@
+# Keep personal embedded photos out of Git
+js/my-portrait.js
+
+# Local raw portrait images
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+node_modules/
