@@ -180,9 +180,10 @@
 
         const imgAspect = image.width / image.height;
         // Frame portrait cleanly inside viewport with breathing room for topbar
+        const isMobile = W <= 680;
         const portraitH = W >= H
-          ? Math.min(H * 1.04, (W * 0.88) / imgAspect)
-          : Math.min(H * 0.86, (W * 0.94) / imgAspect);
+          ? Math.min(H * (isMobile ? 0.96 : 1.04), (W * (isMobile ? 0.96 : 0.88)) / imgAspect)
+          : Math.min(H * (isMobile ? 0.82 : 0.86), (W * (isMobile ? 0.98 : 0.94)) / imgAspect);
         rows = clamp(Math.round(portraitH / state.charSize), 48, 210);
         cols = Math.max(24, Math.round((rows * imgAspect) / CHAR_ASPECT));
         cellH = portraitH / rows;
@@ -1166,6 +1167,9 @@
       compareHandle.addEventListener("pointerdown", (e) => {
         e.stopPropagation();
         draggingSplit = true;
+        if (e.pointerId !== undefined && compareHandle.setPointerCapture) {
+          try { compareHandle.setPointerCapture(e.pointerId); } catch {}
+        }
       });
       window.addEventListener("pointermove", (e) => {
         if (draggingSplit) {
@@ -1174,9 +1178,14 @@
           return;
         }
         if (!mouse.active && mouse.presence < 0.05) { mouse.sx = e.clientX; mouse.sy = e.clientY; }
-        mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true;
+        if (e.pointerType !== "touch") {
+          mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true;
+        }
       });
-      window.addEventListener("pointerup", () => { draggingSplit = false; });
+      window.addEventListener("pointerup", (e) => {
+        draggingSplit = false;
+        if (e.pointerType === "touch") mouse.active = false;
+      });
 
       // Sliders
       let buildDebounce = null;
@@ -1347,10 +1356,12 @@
       });
 
       let resizeTimer = null;
-      window.addEventListener("resize", () => {
+      const scheduleResizeBuild = () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(build, 140);
-      });
+      };
+      window.addEventListener("resize", scheduleResizeBuild);
+      if (window.visualViewport) window.visualViewport.addEventListener("resize", scheduleResizeBuild);
 
       // ---------- Init ----------
       buildGrain();
